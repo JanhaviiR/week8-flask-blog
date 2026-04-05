@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2>{{ user.username }}</h2>
+                <p class="text-secondary">{{ user.email }}</p>
+                <p>{{ user.bio }}</p>
+                <p class="mb-2"><strong>Total Posts:</strong> {{ user.posts_count }}</p>
+                <p class="mb-0"><strong>Joined:</strong> {{ user.created_at.strftime('%B %d, %Y') }}</p>
+                {% if current_user.is_authenticated and current_user.id == user.id %}
+                    <a class="btn btn-dark btn-sm mt-3" href="{{ url_for('auth.edit_profile') }}">Edit Profile</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <h3 class="mb-3">Published Posts</h3>
+        {% for post in posts %}
+            <article class="post-list-card">
+                <h4><a href="{{ url_for('posts.detail', slug=post.slug) }}">{{ post.title }}</a></h4>
+                <p>{{ post.summary }}</p>
+            </article>
+        {% else %}
+            <div class="alert alert-light border">No posts yet.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

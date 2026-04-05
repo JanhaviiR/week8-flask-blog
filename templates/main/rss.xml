@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+    <channel>
+        <title>Personal Blog</title>
+        <link>{{ url_for('main.home', _external=True) }}</link>
+        <description>Latest articles from the Flask personal blog.</description>
+        {% for post in posts %}
+        <item>
+            <title>{{ post.title }}</title>
+            <link>{{ url_for('posts.detail', slug=post.slug, _external=True) }}</link>
+            <description>{{ post.summary }}</description>
+            <pubDate>{{ post.created_at.strftime('%a, %d %b %Y %H:%M:%S GMT') }}</pubDate>
+        </item>
+        {% endfor %}
+    </channel>
+</rss>

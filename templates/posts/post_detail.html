@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="card border-0 shadow-sm mb-4">
+    <img class="card-img-top detail-image" src="{{ url_for('static', filename=post.image_url()) }}" alt="{{ post.title }}">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge text-bg-warning">{{ post.category.name }}</span>
+            {% for tag in post.tags %}
+                <a class="badge text-bg-light text-decoration-none" href="{{ url_for('main.tag_posts', slug=tag.slug) }}">#{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+        <h1>{{ post.title }}</h1>
+        <p class="text-secondary">Published: {{ post.created_at.strftime('%B %d, %Y') }} | Author: <a href="{{ url_for('auth.profile', username=post.author.username) }}">{{ post.author.username }}</a></p>
+        <div class="stats-row mb-3">
+            <span>Views: {{ post.views }}</span>
+            <span>Comments: {{ post.comment_count }}</span>
+            <span>Likes: {{ post.likes }}</span>
+        </div>
+        <p class="lead">{{ post.summary }}</p>
+        <div class="post-content">{{ post.content.replace('\n', '<br>') | safe }}</div>
+        {% if post.book_filename %}
+            <div class="mt-4 p-3 rounded border bg-light">
+                <strong>Attached Book/Document:</strong>
+                <a class="ms-2" href="{{ url_for('static', filename=post.book_url()) }}" target="_blank" download>
+                    {{ post.book_original_name or "Download file" }}
+                </a>
+            </div>
+        {% endif %}
+        <div class="d-flex gap-2 mt-4">
+            {% if current_user.is_authenticated %}
+                <form method="post" action="{{ url_for('posts.like', slug=post.slug) }}">
+                    <button class="btn btn-warning btn-sm" type="submit">Like ({{ post.likes }})</button>
+                </form>
+            {% else %}
+                <a class="btn btn-outline-warning btn-sm" href="{{ url_for('auth.login') }}">Login to Like</a>
+            {% endif %}
+            <a class="btn btn-outline-primary btn-sm" target="_blank" href="https://twitter.com/intent/tweet?text={{ post.title }}">Share on X</a>
+            <a class="btn btn-outline-success btn-sm" target="_blank" href="https://www.linkedin.com/sharing/share-offsite/?url={{ url_for('posts.detail', slug=post.slug, _external=True) }}">Share on LinkedIn</a>
+            {% if current_user.is_authenticated and (current_user.id == post.author.id or current_user.is_admin) %}
+                <a class="btn btn-dark btn-sm" href="{{ url_for('posts.edit', slug=post.slug) }}">Edit</a>
+                <form method="post" action="{{ url_for('posts.delete', slug=post.slug) }}">
+                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</article>
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h4 mb-3">Comments</h2>
+        {% if current_user.is_authenticated %}
+            <form method="post" action="{{ url_for('comments.add', slug=post.slug) }}">
+                <div class="mb-3"><textarea class="form-control" name="body" rows="3" placeholder="Share your thoughts"></textarea></div>
+                <button class="btn btn-warning" type="submit">Add Comment</button>
+            </form>
+        {% else %}
+            <p><a href="{{ url_for('auth.login') }}">Login</a> to comment.</p>
+        {% endif %}
+        <hr>
+        {% for comment in post.approved_comments %}
+            {% if not comment.parent_id %}
+                <div class="comment-item">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <strong>{{ comment.author.username }}</strong>
+                        <small class="text-secondary">{{ comment.created_at.strftime('%b %d, %Y') }}</small>
+                    </div>
+                    <p class="mb-2">{{ comment.body }}</p>
+                    {% if current_user.is_authenticated %}
+                        <form method="post" action="{{ url_for('comments.add', slug=post.slug) }}" class="reply-form">
+                            <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                            <div class="input-group">
+                                <input class="form-control" type="text" name="body" placeholder="Reply to this comment">
+                                <button class="btn btn-outline-dark" type="submit">Reply</button>
+                            </div>
+                        </form>
+                    {% endif %}
+                    {% for reply in comment.replies.filter_by(is_approved=True).all() %}
+                        <div class="reply-item">
+                            <strong>{{ reply.author.username }}</strong>
+                            <small class="text-secondary">{{ reply.created_at.strftime('%b %d, %Y') }}</small>
+                            <p class="mb-0">{{ reply.body }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="mb-0">No approved comments yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

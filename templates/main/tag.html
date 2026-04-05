@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2>Posts tagged #{{ tag.name }}</h2>
+</div>
+{% for post in posts %}
+    <article class="post-list-card">
+        <h3><a href="{{ url_for('posts.detail', slug=post.slug) }}">{{ post.title }}</a></h3>
+        <p>{{ post.summary }}</p>
+    </article>
+{% else %}
+    <div class="alert alert-light border">No posts with this tag yet.</div>
+{% endfor %}
+{% endblock %}
